@@ -79,10 +79,15 @@
     if (typeof data.redirect_url === "string" && !data.authorization_id) { window.location.assign(data.redirect_url); return; }
     var client = (data.client && (data.client.name || data.client.client_name)) || "This app";
     var email = (data.user && data.user.email) || (session.user && session.user.email) || "";
+    // Where this app sends your sign-in back to: the most reliable sign of who really runs it.
+    var host = "an unknown address";
+    try { if (typeof data.redirect_uri === "string" && data.redirect_uri) host = new URL(data.redirect_uri).host; } catch (e) { /* keep the fallback */ }
     render(
       node("h1", {}, ["Allow " + client + " to use GIRBY's brain?"]),
       node("p", { className: "muted" }, ["Signed in as " + email]),
-      node("p", {}, [client + " will read and write GIRBY's memory as you: facts, decisions, procedures, tasks and handoffs. " +
+      node("p", { className: "muted" }, ["This app sends your sign-in back to " + host + ". Allow only if you recognise it."]),
+      node("p", {}, [client + " will use GIRBY's brain as you, only as far as Evan has approved it. " +
+        "A new app hears only that it is waiting for Evan's approval until he approves it. " +
         "It cannot see or change the Hub through this door. Every call is logged."]),
       node("div", { className: "row" }, [
         node("button", { type: "button", onclick: function () { decide(false); } }, ["Deny"]),
